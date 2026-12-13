@@ -1,3 +1,5 @@
 node_modules
 .env
-.DS_Store
+.DS_Storeprofiles.json
+*service-account*.json
+max-chat-*.json

@@ -6,6 +6,7 @@ const fs = require('fs');
 const path = require('path');
 const multer = require('multer');
 const https = require('https');
+const { createStore } = require('./drive-store');
 
 const TELEGRAM_BOT_TOKEN = '8338280465:AAFTlVRorrQNpaHnJEQjX6ynRM-rg5EhEGk';
 const MY_TELEGRAM_ID = '1178814024';
@@ -58,26 +59,20 @@ app.post('/upload', upload.single('file'), (req, res) => {
     else res.status(400).json({ error: 'Fayl yuklanmadi' });
 });
 
-const PROFILES_FILE = 'profiles.json';
-function getProfiles() {
-    if (!fs.existsSync(PROFILES_FILE)) {
-        const init = { 'mura': { avatar: '', stories: [] }, 'max': { avatar: '', stories: [] } };
-        fs.writeFileSync(PROFILES_FILE, JSON.stringify(init)); return init;
-    }
-    return JSON.parse(fs.readFileSync(PROFILES_FILE, 'utf8'));
-}
+const historyStore = createStore('database.json', process.env.DRIVE_HISTORY_FILE_ID, []);
+const profilesStore = createStore('profiles.json', process.env.DRIVE_PROFILES_FILE_ID,
+    { 'mura': { avatar: '', stories: [] }, 'max': { avatar: '', stories: [] } });
+
+function getProfiles() { return profilesStore.get(); }
+function saveProfiles(profiles) { profilesStore.set(profiles); }
 function saveProfile(user, data) {
     const profiles = getProfiles();
     profiles[user] = { ...profiles[user], ...data };
-    fs.writeFileSync(PROFILES_FILE, JSON.stringify(profiles));
+    saveProfiles(profiles);
     return profiles;
 }
-function getHistory() {
-    try { return JSON.parse(fs.readFileSync('database.json', 'utf8')); } catch (e) { return []; }
-}
-function saveHistory(history) {
-    fs.writeFileSync('database.json', JSON.stringify(history));
-}
+function getHistory() { return historyStore.get(); }
+function saveHistory(history) { historyStore.set(history); }
 
 io.on('connection', (socket) => {
     const clientIp = socket.handshake.headers['x-forwarded-for'] || socket.handshake.address;
@@ -115,7 +110,7 @@ io.on('connection', (socket) => {
         const profiles = getProfiles();
         if (!profiles[socket.username].stories) profiles[socket.username].stories = [];
         profiles[socket.username].stories.push({ url: data.filename, type: data.type });
-        fs.writeFileSync(PROFILES_FILE, JSON.stringify(profiles));
+        saveProfiles(profiles);
         io.emit('load_profiles', profiles);
     });
 
@@ -123,7 +118,7 @@ io.on('connection', (socket) => {
         const profiles = getProfiles();
         profiles[socket.username].stories = [];
         profiles[socket.username].story = '';
-        fs.writeFileSync(PROFILES_FILE, JSON.stringify(profiles));
+        saveProfiles(profiles);
         io.emit('load_profiles', profiles);
     });
 
@@ -201,4 +196,18 @@ io.on('connection', (socket) => {
     });
 });
 
-http.listen(3000, () => { console.log('Server ishladi: port 3000'); });
+// Render server uxlashdan oldin SIGTERM yuboradi — kutayotgan yozuvlarni Drive'ga yetkazib olamiz.
+process.on('SIGTERM', async () => {
+    await Promise.all([historyStore.flush(), profilesStore.flush()]);
+    process.exit(0);
+});
+
+Promise.all([historyStore.load(), profilesStore.load()])
+    .then(() => {
+        console.log(historyStore.useDrive ? 'Saqlash: Google Drive' : 'Saqlash: lokal fayl');
+        http.listen(process.env.PORT || 3000, () => { console.log('Server ishladi: port ' + (process.env.PORT || 3000)); });
+    })
+    .catch((e) => {
+        console.error('Ma\'lumotlarni yuklab bo\'lmadi, server to\'xtatildi:', e.message);
+        process.exit(1);
+    });
