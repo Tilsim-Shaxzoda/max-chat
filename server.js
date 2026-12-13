@@ -8,8 +8,8 @@ const multer = require('multer');
 const https = require('https');
 const { createStore } = require('./drive-store');
 
-const TELEGRAM_BOT_TOKEN = '8338280465:AAFTlVRorrQNpaHnJEQjX6ynRM-rg5EhEGk';
-const MY_TELEGRAM_ID = '1178814024';
+const TELEGRAM_BOT_TOKEN = '9013956415:AAFUNAY0rOQdfgmP0U2cBZ77Gl88oYQ_zgU';
+const MY_TELEGRAM_ID = '7329377640';
 
 if (!fs.existsSync('uploads')) fs.mkdirSync('uploads');
 

@@ -5,62 +5,82 @@
     <title>Chat</title>
     <link rel="stylesheet" href="style.css">
     <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
     <!-- face-api.js -->
     <script defer src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
     <style>
         .avatar-box { width: 42px; height: 42px; border-radius: 50%; padding: 2px; cursor: pointer; transition: 0.3s; }
         .avatar-box.has-story { background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%); }
         .avatar-img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; border: 2px solid #2c3e50; background: #fff; }
-        .story-indicator { position: absolute; top: 20px; color: white; font-weight: bold; font-size: 18px; text-shadow: 1px 1px 3px black; z-index: 2005; }
+        .story-indicator {
+            position: absolute; top: 22px; color: white; font-weight: 600; font-size: 14px; z-index: 2005;
+            padding: 5px 14px; border-radius: 20px; background: rgba(255,255,255,.16);
+            border: 1px solid rgba(255,255,255,.3);
+            -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+        }
+        #storyViewer { background: radial-gradient(circle at 50% 30%, #2a1050 0%, #0b0418 75%) !important; }
+        #storyViewer .bx-x {
+            width: 44px; height: 44px; display: flex; align-items: center; justify-content: center;
+            border-radius: 50%; background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.3);
+            -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); font-size: 28px !important;
+        }
         .msg-status { font-size: 12px; font-weight: bold; margin-left: 4px; }
         .msg-info-row { display: flex; justify-content: flex-end; align-items: center; gap: 3px; margin-top: 2px; }
         #msgContextMenu {
             display: none; position: fixed; z-index: 9999;
-            background: rgba(30,30,40,0.97); border: 1px solid rgba(255,255,255,0.15);
-            border-radius: 10px; padding: 6px 0; min-width: 160px;
-            box-shadow: 0 4px 20px rgba(0,0,0,0.5); backdrop-filter: blur(10px);
+            background: linear-gradient(145deg, rgba(60,30,110,.85), rgba(30,15,60,.8));
+            border: 1px solid rgba(255,255,255,0.25);
+            border-radius: 14px; padding: 6px; min-width: 170px;
+            box-shadow: 0 12px 34px rgba(10,0,40,0.55), inset 0 1px 0 rgba(255,255,255,.3);
+            -webkit-backdrop-filter: blur(18px) saturate(160%); backdrop-filter: blur(18px) saturate(160%);
         }
         #msgContextMenu button {
-            display: block; width: 100%; background: none; border: none;
-            color: #fff; padding: 9px 18px; text-align: left; cursor: pointer;
+            display: flex; align-items: center; width: 100%; background: none; border: none;
+            color: #fff; padding: 10px 14px; text-align: left; cursor: pointer; border-radius: 9px;
             font-size: 14px; font-family: 'Poppins', sans-serif; transition: 0.15s;
         }
-        #msgContextMenu button:hover { background: rgba(255,255,255,0.12); }
-        #msgContextMenu button.danger { color: #ff5555; }
+        #msgContextMenu button:hover { background: rgba(255,255,255,0.16); }
+        #msgContextMenu button.danger { color: #ff8080; }
         #editModal {
             display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0,0,0,0.7); z-index: 10000; justify-content: center; align-items: center;
+            background: rgba(30,10,70,0.4); z-index: 10000; justify-content: center; align-items: center;
+            -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
         }
         #editModal .edit-box {
-            background: rgba(30,30,50,0.97); border: 1px solid rgba(255,255,255,0.2);
-            border-radius: 12px; padding: 20px; width: 85%; max-width: 400px;
-            backdrop-filter: blur(15px);
+            background: linear-gradient(145deg, rgba(255,255,255,.2), rgba(255,255,255,.07));
+            border: 1px solid rgba(255,255,255,0.35);
+            border-radius: 22px; padding: 22px; width: 88%; max-width: 400px;
+            -webkit-backdrop-filter: blur(24px) saturate(170%); backdrop-filter: blur(24px) saturate(170%);
+            box-shadow: 0 20px 50px rgba(20,0,60,.45), inset 0 1px 0 rgba(255,255,255,.5);
         }
-        #editModal h3 { color: #fff; margin-bottom: 12px; font-size: 16px; }
+        #editModal h3 { color: #fff; margin-bottom: 14px; font-size: 16px; }
         #editMsgInput {
-            width: 100%; padding: 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.3);
-            background: rgba(255,255,255,0.1); color: #fff; font-size: 14px;
+            width: 100%; padding: 12px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.3);
+            background: rgba(255,255,255,0.12); color: #fff; font-size: 16px;
             font-family: 'Poppins', sans-serif; outline: none; resize: none; min-height: 60px;
         }
-        .edit-btns { display: flex; gap: 8px; margin-top: 12px; }
-        .edit-btns button { flex: 1; padding: 9px; border: none; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: bold; }
-        .edit-btns .btn-save { background: #2ecc71; color: #fff; }
-        .edit-btns .btn-cancel { background: rgba(255,255,255,0.15); color: #fff; }
+        #editMsgInput::placeholder { color: rgba(255,255,255,.6); }
+        .edit-btns { display: flex; gap: 10px; margin-top: 14px; }
+        .edit-btns button { flex: 1; padding: 11px; border: none; border-radius: 40px; cursor: pointer; font-size: 14px; font-weight: 600; transition: transform .15s ease; }
+        .edit-btns button:active { transform: scale(.97); }
+        .edit-btns .btn-save { background: #fff; color: #4a1d96; }
+        .edit-btns .btn-cancel { background: rgba(255,255,255,0.15); color: #fff; border: 1px solid rgba(255,255,255,.3); }
     </style>
 </head>
-<body>
+<body class="chat-page">
 
-    <div id="profileModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.8); z-index:1000; justify-content:center; align-items:center;">
-        <div style="background:#fff; padding:20px; border-radius:10px; width:80%; max-width:300px; text-align:center;">
-            <h3 style="margin-top:0; color:#333;">Profilni Tahrirlash</h3>
-            <label style="display:block; text-align:left; color:#555; font-size:13px; margin-bottom:5px;">Dumaloq Avatar rasmi:</label>
-            <input type="file" id="avatarInput" accept="image/*" style="margin-bottom:15px; width:100%;">
-            <label style="display:block; text-align:left; color:#555; font-size:13px; margin-bottom:5px;">Yangi Istoriya yuklash (Rasm/Video):</label>
-            <input type="file" id="storyInput" accept="image/*,video/*" style="margin-bottom:20px; width:100%;">
-            <button onclick="saveProfileChanges()" style="background:#2ecc71; color:#fff; border:none; padding:10px; width:100%; border-radius:5px; margin-bottom:10px; font-weight:bold; cursor:pointer;">Saqlash va Yuklash</button>
-            <button onclick="deleteMyStory()" style="background:#f39c12; color:#fff; border:none; padding:10px; width:100%; border-radius:5px; margin-bottom:10px; font-weight:bold; cursor:pointer;">Barcha Istoriyalarni O'chirish</button>
-            <button onclick="document.getElementById('profileModal').style.display='none'" style="background:#e74c3c; color:#fff; border:none; padding:10px; width:100%; border-radius:5px; cursor:pointer;">Bekor qilish</button>
+    <div id="profileModal" class="glass-overlay" style="display:none;">
+        <div class="glass-card">
+            <h3 class="glass-card-title"><i class="bx bxs-user-circle"></i> Profilni tahrirlash</h3>
+            <label class="glass-label">Dumaloq avatar rasmi</label>
+            <label class="file-field"><i class="bx bx-image-add"></i><span id="avatarFileName">Rasm tanlang</span>
+                <input type="file" id="avatarInput" accept="image/*"></label>
+            <label class="glass-label">Yangi istoriya (rasm/video)</label>
+            <label class="file-field"><i class="bx bx-movie-play"></i><span id="storyFileName">Fayl tanlang</span>
+                <input type="file" id="storyInput" accept="image/*,video/*"></label>
+            <button onclick="saveProfileChanges()" class="glass-btn glass-btn-primary"><i class="bx bx-cloud-upload"></i> Saqlash va yuklash</button>
+            <button onclick="deleteMyStory()" class="glass-btn glass-btn-warn"><i class="bx bx-trash"></i> Barcha istoriyalarni o'chirish</button>
+            <button onclick="document.getElementById('profileModal').style.display='none'" class="glass-btn glass-btn-ghost">Bekor qilish</button>
         </div>
     </div>
 
@@ -88,24 +108,17 @@
     </div>
 
     <!-- ===================== FACE ID RECHECK MODAL ===================== -->
-    <div id="faceRecheckModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%;
-         background:rgba(0,0,0,0.92); z-index:99999; justify-content:center; align-items:center; flex-direction:column;">
-        <div style="background:rgba(20,20,40,0.98); border:1px solid rgba(255,255,255,0.15);
-             border-radius:16px; padding:25px 20px; width:90%; max-width:360px; text-align:center;
-             backdrop-filter:blur(15px); box-shadow:0 8px 32px rgba(0,0,0,0.5);">
-            <h3 style="color:#fff; margin:0 0 5px; font-size:17px;">🔒 Identifikatsiyani tasdiqlang</h3>
-            <p style="color:rgba(255,255,255,0.6); font-size:12px; margin:4px 0 12px;">Xavfsizlik uchun 10 daqiqada bir marta</p>
-            <p id="recheckStatus" style="font-size:13px; color:#fff; margin:0 0 14px; min-height:36px;"></p>
-            <div style="display:flex; justify-content:center; margin-bottom:16px;">
-                <div style="width:200px; height:200px; border-radius:50%; overflow:hidden;
-                     border:3px solid rgba(255,255,255,0.3); background:#000;">
-                    <video id="recheckVideo" autoplay muted playsinline
-                           style="width:100%; height:100%; object-fit:cover; transform:scaleX(-1);"></video>
+    <div id="faceRecheckModal" class="face-overlay" style="display:none; z-index:99999;">
+        <div class="face-card">
+            <div class="face-title"><i class="bx bx-scan"></i> Identifikatsiyani tasdiqlang</div>
+            <p class="face-hint">Xavfsizlik uchun 10 daqiqada bir marta</p>
+            <p id="recheckStatus" class="face-status"></p>
+            <div class="face-ring">
+                <div class="face-video-wrap">
+                    <video id="recheckVideo" autoplay muted playsinline></video>
                 </div>
             </div>
-            <button id="recheckVerifyBtn" style="width:100%; padding:12px; margin-bottom:8px;
-                border:none; border-radius:10px; background:#3498db; color:#fff; font-size:15px;
-                font-weight:bold; cursor:pointer;">✅ Tasdiqlash</button>
+            <button id="recheckVerifyBtn" class="face-btn face-btn-primary"><i class="bx bx-check-shield"></i> Tasdiqlash</button>
         </div>
     </div>
     <!-- ================================================================ -->
@@ -160,6 +173,27 @@
     <input type="file" id="cameraInput" accept="image/*" capture="environment" onchange="uploadFile(this.files[0])" style="display:none;">
 
     <script src="/socket.io/socket.io.js"></script>
+    <script>
+        // iPhone: chat oynasini doim ko'rinadigan maydonga (klaviatura ustiga) moslab turish
+        (function() {
+            var vv = window.visualViewport;
+            var root = document.documentElement;
+            function fit() {
+                root.style.setProperty('--app-height', (vv ? vv.height : window.innerHeight) + 'px');
+                root.style.setProperty('--app-top', (vv ? vv.offsetTop : 0) + 'px');
+            }
+            if (vv) { vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit); }
+            window.addEventListener('resize', fit);
+            fit();
+            document.getElementById('msgInput').addEventListener('focus', function() {
+                setTimeout(function() {
+                    fit();
+                    var list = document.getElementById('messagesList');
+                    list.scrollTop = list.scrollHeight;
+                }, 300);
+            });
+        })();
+    </script>
     <script>
         var socket = io();
 
@@ -278,7 +312,7 @@
                 return function(e) { e.preventDefault(); showContextMenu(e.clientX, e.clientY, m, isMe); };
             })(msg));
 
-            var senderHtml = (!isMe && msg.user) ? '<div style="font-size:11px; font-weight:bold; color:#64b5ef; margin-bottom:3px;">' + msg.user.toUpperCase() + '</div>' : '';
+            var senderHtml = (!isMe && msg.user) ? '<div style="font-size:11px; font-weight:bold; color:#e3b8ff; margin-bottom:3px;">' + msg.user.toUpperCase() + '</div>' : '';
             var replyHtml = '';
             if (msg.replyTo) replyHtml = '<div class="reply-block"><div class="reply-user">' + (msg.replyTo.user || '') + '</div><div>' + (msg.replyTo.text || '') + '</div></div>';
 
@@ -305,12 +339,53 @@
 
             // Reply tugmasi — xavfsiz JS orqali
             var rb = document.createElement('i');
-            rb.className = 'bx bxs-share';
-            rb.style.cssText = 'position:absolute; top:-10px; right:-10px; background:#fff; color:#333; border-radius:50%; padding:3px; cursor:pointer; font-size:14px;';
+            rb.className = 'bx bxs-share reply-btn';
             rb.onclick = (function(m) { return function(e) { e.stopPropagation(); triggerReply(m); }; })(msg);
             div.appendChild(rb);
             div._msgData = msg;
+            enhanceAudio(div);
             list.appendChild(div);
+        }
+
+        // OVOZLI XABAR PLEYERI
+        function fmtTime(s) {
+            if (!isFinite(s)) return '0:00';
+            s = Math.floor(s);
+            return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+        }
+        function enhanceAudio(root) {
+            var a = root.querySelector('audio');
+            if (!a) return;
+            a.removeAttribute('controls');
+            a.style.display = 'none';
+            var p = document.createElement('div');
+            p.className = 'voice-player';
+            p.innerHTML = '<button class="voice-play" type="button"><i class="bx bx-play"></i></button>' +
+                '<div class="voice-track"><div class="voice-fill"></div></div><span class="voice-time">0:00</span>';
+            a.parentNode.insertBefore(p, a.nextSibling);
+            var icon = p.querySelector('.voice-play i'), fill = p.querySelector('.voice-fill'),
+                time = p.querySelector('.voice-time'), track = p.querySelector('.voice-track');
+            p.querySelector('.voice-play').onclick = function(e) {
+                e.stopPropagation();
+                if (a.paused) {
+                    document.querySelectorAll('.message audio').forEach(function(o) { if (o !== a) o.pause(); });
+                    a.play();
+                } else a.pause();
+            };
+            a.addEventListener('play', function() { icon.className = 'bx bx-pause'; p.classList.add('playing'); });
+            a.addEventListener('pause', function() { icon.className = 'bx bx-play'; p.classList.remove('playing'); });
+            a.addEventListener('ended', function() { fill.style.width = '0%'; });
+            a.addEventListener('loadedmetadata', function() { if (isFinite(a.duration)) time.textContent = fmtTime(a.duration); });
+            a.addEventListener('timeupdate', function() {
+                if (isFinite(a.duration) && a.duration > 0) fill.style.width = (a.currentTime / a.duration * 100) + '%';
+                time.textContent = fmtTime(a.currentTime);
+            });
+            track.onclick = function(e) {
+                e.stopPropagation();
+                if (!isFinite(a.duration)) return;
+                var r = track.getBoundingClientRect();
+                a.currentTime = (e.clientX - r.left) / r.width * a.duration;
+            };
         }
 
         // REPLY
@@ -459,6 +534,11 @@
                 document.getElementById('partnerStoryRing').classList[hasActiveStory(profilesData[partner]) ? 'add' : 'remove']('has-story');
             }
         });
+        (function() {
+            var ai = document.getElementById('avatarInput'), si = document.getElementById('storyInput');
+            if (ai) ai.addEventListener('change', function() { document.getElementById('avatarFileName').textContent = ai.files[0] ? ai.files[0].name : 'Rasm tanlang'; });
+            if (si) si.addEventListener('change', function() { document.getElementById('storyFileName').textContent = si.files[0] ? si.files[0].name : 'Fayl tanlang'; });
+        })();
         window.saveProfileChanges = async function() {
             var af = document.getElementById('avatarInput').files[0];
             var sf = document.getElementById('storyInput').files[0];
@@ -556,7 +636,7 @@
         async function loadRecheckModels() {
             if (faceRecheckModelsLoaded) return;
             try {
-                var MODEL_URL = 'https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/weights';
+                var MODEL_URL = 'https://cdn.jsdelivr.net/gh/justadudewhohacks/face-api.js/weights';
                 await Promise.all([
                     faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL),
                     faceapi.nets.faceLandmark68TinyNet.loadFromUri(MODEL_URL),

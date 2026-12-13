@@ -11,7 +11,7 @@ body {
 /* LOGIN WRAPPER */
 .wrapper {
     width: 420px; background: transparent; border: 2px solid rgba(255, 255, 255, .2);
-    backdrop-filter: blur(20px); box-shadow: 0 0 10px rgba(0, 0, 0, .2);
+    -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); box-shadow: 0 0 10px rgba(0, 0, 0, .2);
     color: #fff; border-radius: 10px; padding: 30px 40px;
 }
 .wrapper h1 { font-size: 36px; text-align: center; }
@@ -33,6 +33,130 @@ body {
     font-size: 16px; color: #333; font-weight: 600;
 }
 
+/* FACE ID MODAL — liquid glass */
+.face-overlay {
+    position: fixed; inset: 0; z-index: 9999;
+    justify-content: center; align-items: center; flex-direction: column;
+    padding: 16px;
+    background: rgba(30, 10, 70, 0.35);
+    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+    animation: faceFade .3s ease;
+}
+.face-card {
+    position: relative; overflow: hidden;
+    width: 100%; max-width: 360px; padding: 28px 24px 22px;
+    text-align: center; color: #fff;
+    border-radius: 28px;
+    background: linear-gradient(145deg, rgba(255,255,255,.22) 0%, rgba(255,255,255,.07) 55%, rgba(255,255,255,.12) 100%);
+    border: 1px solid rgba(255,255,255,.35);
+    -webkit-backdrop-filter: blur(24px) saturate(170%); backdrop-filter: blur(24px) saturate(170%);
+    box-shadow:
+        0 20px 50px rgba(20, 0, 60, .45),
+        inset 0 1px 0 rgba(255,255,255,.55),
+        inset 0 -1px 0 rgba(255,255,255,.12);
+    animation: faceRise .4s cubic-bezier(.2,.9,.3,1.2);
+}
+/* yuqoridagi shisha yaltirashi */
+.face-card::before {
+    content: ''; position: absolute; top: -60%; left: -30%; width: 160%; height: 100%;
+    background: radial-gradient(ellipse at center, rgba(255,255,255,.28) 0%, rgba(255,255,255,0) 60%);
+    pointer-events: none;
+}
+.face-card > * { position: relative; }
+.face-title { font-size: 19px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px; }
+.face-title i { font-size: 24px; }
+.face-status { font-size: 13px; line-height: 1.45; margin: 10px 0 18px; min-height: 38px; opacity: .95; }
+
+.face-ring {
+    position: relative; width: 212px; height: 212px; margin: 0 auto 22px;
+    border-radius: 50%; padding: 6px;
+    background: conic-gradient(from 0deg, #c77dff, #ffffff, #7b2ff7, #f0a6ff, #c77dff);
+    box-shadow: 0 0 30px rgba(199, 125, 255, .55);
+    animation: faceSpin 4s linear infinite;
+}
+.face-video-wrap {
+    width: 100%; height: 100%; border-radius: 50%; overflow: hidden;
+    background: rgba(20, 5, 50, .9);
+    animation: faceSpin 4s linear infinite reverse; /* video aylanmasin */
+}
+.face-video-wrap video { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); display: block; }
+.face-hint { font-size: 12px; opacity: .65; margin-top: 4px; }
+
+.face-btn {
+    width: 100%; height: 46px; border-radius: 40px; cursor: pointer;
+    font-size: 15px; font-weight: 600; margin-top: 8px;
+    transition: transform .15s ease, box-shadow .2s ease, background .2s ease;
+}
+.face-btn i { font-size: 19px; vertical-align: -3px; margin-right: 4px; }
+.face-btn:active { transform: scale(.97); }
+.face-btn-primary {
+    border: none; background: #fff; color: #4a1d96;
+    box-shadow: 0 6px 20px rgba(255,255,255,.25);
+}
+.face-btn-primary:hover { box-shadow: 0 8px 26px rgba(255,255,255,.4); }
+.face-btn-ghost {
+    border: 1px solid rgba(255,255,255,.35); color: #fff;
+    background: rgba(255,255,255,.08);
+}
+.face-btn-ghost:hover { background: rgba(255,255,255,.16); }
+
+@keyframes faceSpin { to { transform: rotate(360deg); } }
+@keyframes faceFade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes faceRise { from { opacity: 0; transform: translateY(20px) scale(.96); } to { opacity: 1; transform: none; } }
+
+/* UMUMIY SHISHA OYNALAR (profil, va h.k.) */
+.glass-overlay {
+    position: fixed; inset: 0; z-index: 1000;
+    display: flex; justify-content: center; align-items: center; padding: 16px;
+    background: rgba(30, 10, 70, 0.4);
+    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+    animation: faceFade .3s ease;
+}
+.glass-card {
+    position: relative; overflow: hidden; color: #fff; text-align: center;
+    width: 100%; max-width: 340px; padding: 26px 22px 20px; border-radius: 26px;
+    background: linear-gradient(145deg, rgba(255,255,255,.22) 0%, rgba(255,255,255,.07) 55%, rgba(255,255,255,.12) 100%);
+    border: 1px solid rgba(255,255,255,.35);
+    -webkit-backdrop-filter: blur(24px) saturate(170%); backdrop-filter: blur(24px) saturate(170%);
+    box-shadow: 0 20px 50px rgba(20,0,60,.45), inset 0 1px 0 rgba(255,255,255,.5);
+    animation: faceRise .4s cubic-bezier(.2,.9,.3,1.2);
+}
+.glass-card::before {
+    content: ''; position: absolute; top: -60%; left: -30%; width: 160%; height: 100%;
+    background: radial-gradient(ellipse at center, rgba(255,255,255,.26) 0%, rgba(255,255,255,0) 60%);
+    pointer-events: none;
+}
+.glass-card > * { position: relative; }
+.glass-card-title { font-size: 18px; font-weight: 600; margin-bottom: 18px; display: flex; align-items: center; justify-content: center; gap: 8px; }
+.glass-card-title i { font-size: 23px; }
+.glass-label { display: block; text-align: left; font-size: 12.5px; opacity: .85; margin: 0 0 6px 4px; }
+.file-field {
+    display: flex; align-items: center; gap: 8px; cursor: pointer;
+    padding: 12px 14px; margin-bottom: 14px; border-radius: 14px;
+    background: rgba(255,255,255,.1); border: 1px dashed rgba(255,255,255,.4);
+    font-size: 13px; color: rgba(255,255,255,.9); text-align: left;
+    overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+    transition: background .2s ease;
+}
+.file-field:hover { background: rgba(255,255,255,.18); }
+.file-field i { font-size: 20px; flex-shrink: 0; }
+.file-field span { overflow: hidden; text-overflow: ellipsis; }
+.file-field input { display: none; }
+.glass-btn {
+    width: 100%; padding: 12px; border-radius: 40px; cursor: pointer; margin-top: 8px;
+    font-size: 14px; font-weight: 600; font-family: 'Poppins', sans-serif;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    transition: transform .15s ease, box-shadow .2s ease, background .2s ease;
+}
+.glass-btn i { font-size: 19px; }
+.glass-btn:active { transform: scale(.97); }
+.glass-btn-primary { border: none; background: #fff; color: #4a1d96; box-shadow: 0 6px 20px rgba(255,255,255,.22); }
+.glass-btn-primary:hover { box-shadow: 0 8px 26px rgba(255,255,255,.38); }
+.glass-btn-warn { border: 1px solid rgba(255,255,255,.3); background: rgba(243,156,18,.25); color: #ffd27a; }
+.glass-btn-warn:hover { background: rgba(243,156,18,.4); }
+.glass-btn-ghost { border: 1px solid rgba(255,255,255,.3); background: rgba(255,255,255,.08); color: #fff; }
+.glass-btn-ghost:hover { background: rgba(255,255,255,.16); }
+
 /* CHAT STYLES */
 .chat-container {
     width: 90%; max-width: 800px; height: 85vh; background: transparent;
@@ -42,7 +166,8 @@ body {
 }
 
 .chat-header {
-    padding: 15px; background: rgba(0,0,0,0.2); border-bottom: 1px solid rgba(255,255,255,0.1);
+    padding: 15px; background: rgba(255,255,255,0.08); border-bottom: 1px solid rgba(255,255,255,0.18);
+    -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
     display: flex; justify-content: space-between; align-items: center;
 }
 #statusText { font-size: 12px; opacity: 0.8; display: block; text-align: right; }
@@ -53,8 +178,47 @@ body {
     max-width: 70%; padding: 10px 15px; border-radius: 15px; position: relative; 
     font-size: 15px; word-wrap: break-word; display: flex; flex-direction: column;
 }
-.message.my-msg { align-self: flex-end; background: rgba(255, 255, 255, 0.25); border-bottom-right-radius: 2px; }
-.message.other-msg { align-self: flex-start; background: rgba(0, 0, 0, 0.4); border-bottom-left-radius: 2px; }
+.message {
+    -webkit-backdrop-filter: blur(12px) saturate(150%); backdrop-filter: blur(12px) saturate(150%);
+    border: 1px solid rgba(255,255,255,.18);
+    box-shadow: 0 6px 18px rgba(15,0,45,.25), inset 0 1px 0 rgba(255,255,255,.25);
+}
+.message.my-msg {
+    align-self: flex-end; border-bottom-right-radius: 4px;
+    background: linear-gradient(145deg, rgba(199,125,255,.42), rgba(123,47,247,.34));
+    border-color: rgba(255,255,255,.3);
+}
+.message.other-msg {
+    align-self: flex-start; border-bottom-left-radius: 4px;
+    background: linear-gradient(145deg, rgba(255,255,255,.18), rgba(255,255,255,.07));
+}
+.voice-player {
+    display: flex; align-items: center; gap: 10px; width: 220px; margin-top: 4px;
+}
+.voice-play {
+    width: 38px; height: 38px; flex-shrink: 0; border-radius: 50%; cursor: pointer;
+    border: 1px solid rgba(255,255,255,.4); background: rgba(255,255,255,.9); color: #4a1d96;
+    display: flex; align-items: center; justify-content: center; font-size: 22px;
+    box-shadow: 0 4px 14px rgba(20,0,60,.3); transition: transform .15s ease;
+}
+.voice-play:active { transform: scale(.92); }
+.voice-track {
+    flex: 1; height: 6px; border-radius: 6px; cursor: pointer; overflow: hidden;
+    background: rgba(255,255,255,.22);
+}
+.voice-fill { width: 0%; height: 100%; border-radius: 6px; background: linear-gradient(90deg, #f0a6ff, #fff); transition: width .2s linear; }
+.voice-player.playing .voice-track { box-shadow: 0 0 10px rgba(240,166,255,.5); }
+.voice-time { font-size: 11px; opacity: .85; min-width: 30px; text-align: right; }
+.reply-btn {
+    position: absolute; top: -10px; right: -10px; cursor: pointer; font-size: 13px;
+    width: 24px; height: 24px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; background: rgba(255,255,255,.22); border: 1px solid rgba(255,255,255,.4);
+    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+    opacity: 0; transition: opacity .2s ease;
+}
+.message:hover .reply-btn { opacity: 1; }
+@media (hover: none) { .reply-btn { opacity: .85; } }
 
 /* Reply Quote Dizayni */
 .reply-block {
@@ -67,19 +231,26 @@ body {
 .msg-img { max-width: 100%; border-radius: 10px; margin-top: 5px; }
 
 /* Input va Preview */
-.chat-input-wrapper { background: rgba(0,0,0,0.2); padding: 10px; position: relative; }
+.chat-input-wrapper {
+    background: rgba(255,255,255,0.08); padding: 10px; position: relative;
+    border-top: 1px solid rgba(255,255,255,0.18);
+    -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+}
 
 .reply-preview {
-    display: none; background: rgba(255,255,255,0.1); padding: 5px 10px; margin-bottom: 5px;
-    border-radius: 10px; justify-content: space-between; align-items: center; border-left: 3px solid #fff;
+    display: none; background: rgba(255,255,255,0.12); padding: 7px 12px; margin-bottom: 8px;
+    border-radius: 14px; justify-content: space-between; align-items: center; border-left: 3px solid #c77dff;
+    border-top: 1px solid rgba(255,255,255,.15);
 }
 
 /* EMOJI PICKER STYLES (YANGI) */
 .emoji-picker {
     display: none; position: absolute; bottom: 70px; left: 10px;
-    width: 250px; height: 200px; background: rgba(0, 0, 0, 0.8);
-    border: 1px solid rgba(255,255,255,0.2); border-radius: 10px;
-    backdrop-filter: blur(10px); overflow-y: auto;
+    width: 250px; height: 200px;
+    background: linear-gradient(145deg, rgba(60,30,110,.85), rgba(30,15,60,.8));
+    border: 1px solid rgba(255,255,255,0.25); border-radius: 18px;
+    box-shadow: 0 12px 34px rgba(10,0,40,.5), inset 0 1px 0 rgba(255,255,255,.3);
+    -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); overflow-y: auto;
     padding: 10px; grid-template-columns: repeat(5, 1fr); gap: 5px;
 }
 .emoji-picker.active { display: grid; }
@@ -91,16 +262,56 @@ body {
 
 .chat-input-area { display: flex; gap: 10px; align-items: center; }
 .chat-input-area input {
-    flex: 1; padding: 12px; border-radius: 25px; border: none; outline: none;
-    background: rgba(255,255,255,0.9); font-size: 15px; color: #333;
+    flex: 1; padding: 12px 18px; border-radius: 25px; outline: none;
+    border: 1px solid rgba(255,255,255,.3);
+    background: rgba(255,255,255,0.14); color: #fff; font-size: 15px;
+    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+    transition: background .2s ease, border-color .2s ease;
 }
-.icon-btn { background: none; border: none; color: #fff; font-size: 24px; cursor: pointer; transition: 0.3s; }
-.icon-btn:hover { color: #ddd; transform: scale(1.1); }
-.recording-active { color: #ff3333 !important; animation: pulse 1s infinite; }
-@keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.2); } 100% { transform: scale(1); } }
+.chat-input-area input::placeholder { color: rgba(255,255,255,.65); }
+.chat-input-area input:focus { background: rgba(255,255,255,.2); border-color: rgba(255,255,255,.55); }
+.icon-btn { background: none; border: none; color: #fff; font-size: 24px; cursor: pointer; transition: 0.3s; opacity: .9; }
+.icon-btn:hover { opacity: 1; transform: scale(1.12); }
+.recording-active {
+    color: #fff !important; opacity: 1 !important; border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,70,110,.9), rgba(255,70,110,.5)) !important;
+    animation: pulse 1s infinite;
+}
+@keyframes pulse {
+    0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255,70,110,.6); }
+    70% { transform: scale(1.15); box-shadow: 0 0 0 12px rgba(255,70,110,0); }
+    100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255,70,110,0); }
+}
 
 /* Yashirin fayl inputlari */
 #fileInput, #cameraInput { display: none !important; }
+
+.chat-container { -webkit-backdrop-filter: blur(20px); }
+.chat-messages { overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+
+/* =========================================
+   TELEFON/PLANSHET: CHAT TO'LIQ EKRAN
+   Sahifa o'zi scroll bo'lmaydi; chat oynasi visualViewport (klaviaturasiz ko'rinadigan qism)ga
+   yopishib turadi, shuning uchun yozish maydoni ekrandan chiqib ketmaydi.
+   ========================================= */
+@media (max-width: 768px) {
+    body.chat-page {
+        position: fixed; inset: 0; overflow: hidden;
+        overscroll-behavior: none;
+    }
+    body.chat-page .chat-container {
+        position: fixed; left: 0; right: 0;
+        top: var(--app-top, 0);
+        height: var(--app-height, 100dvh);
+        width: 100%; max-width: none;
+        border-radius: 0; border: none;
+    }
+    body.chat-page .chat-header { padding-top: max(10px, env(safe-area-inset-top)) !important; }
+    body.chat-page .chat-input-wrapper { padding-bottom: max(8px, env(safe-area-inset-bottom)); }
+    /* iOS 16px dan kichik inputga fokus bo'lganda sahifani zoom qiladi */
+    body.chat-page .chat-input-area input,
+    body.chat-page #editMsgInput { font-size: 16px; }
+}
 
 /* =========================================
    TELEFONLAR UCHUN MOSLASHUV (RESPONSIVE)
